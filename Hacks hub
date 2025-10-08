@@ -1,0 +1,276 @@
+-- Hacks Hub LocalScript (exploit environment)
+-- Key: "Xerox"
+-- Paste into your executor and run.
+
+local CoreGui = game:GetService("CoreGui")
+local HttpService = game:GetService("HttpService")
+
+-- URLs (from user)
+local FLY_URL = "https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.txt"
+local SCRIPT_SEARCHER_CODE = 'loadstring(game:HttpGet("https://raw.githubusercontent.com/madonchik123/USL/main/main.lua"))()'
+
+-- Utility functions
+local function createInstance(class, props)
+    local obj = Instance.new(class)
+    if props then
+        for k, v in pairs(props) do
+            obj[k] = v
+        end
+    end
+    return obj
+end
+
+local function makeNotification(parent, text, duration)
+    duration = duration or 3
+    local notif = createInstance("TextLabel", {
+        Parent = parent,
+        Size = UDim2.new(0, 300, 0, 30),
+        Position = UDim2.new(0.5, -150, 0.05, 0),
+        BackgroundTransparency = 0.3,
+        BackgroundColor3 = Color3.fromRGB(20,20,20),
+        TextColor3 = Color3.new(1,1,1),
+        Text = text,
+        Font = Enum.Font.SourceSansBold,
+        TextSize = 18,
+        ZIndex = 10
+    })
+    delay(duration, function()
+        pcall(function() notif:Destroy() end)
+    end)
+    return notif
+end
+
+-- Remove old UI if exists
+pcall(function()
+    local old = CoreGui:FindFirstChild("HacksHubUI")
+    if old then old:Destroy() end
+end)
+
+-- Root ScreenGui
+local screenGui = createInstance("ScreenGui", {
+    Name = "HacksHubUI",
+    ResetOnSpawn = false,
+    Parent = CoreGui
+})
+
+-- Center frame for key input
+local keyFrame = createInstance("Frame", {
+    Parent = screenGui,
+    Size = UDim2.new(0, 420, 0, 160),
+    Position = UDim2.new(0.5, -210, 0.5, -80),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    BackgroundColor3 = Color3.fromRGB(18, 18, 18),
+    BorderSizePixel = 0
+})
+
+local title = createInstance("TextLabel", {
+    Parent = keyFrame,
+    Size = UDim2.new(1, 0, 0, 40),
+    Position = UDim2.new(0, 0, 0, 0),
+    BackgroundTransparency = 1,
+    Text = "Hacks Hub - Enter Key",
+    TextColor3 = Color3.new(1,1,1),
+    Font = Enum.Font.GothamBold,
+    TextSize = 20
+})
+
+local instruction = createInstance("TextLabel", {
+    Parent = keyFrame,
+    Size = UDim2.new(1, -20, 0, 30),
+    Position = UDim2.new(0, 10, 0, 44),
+    BackgroundTransparency = 1,
+    Text = "Type the key to unlock (case-sensitive):",
+    TextColor3 = Color3.new(0.8,0.8,0.8),
+    Font = Enum.Font.Gotham,
+    TextSize = 14,
+    TextXAlignment = Enum.TextXAlignment.Left
+})
+
+local textBox = createInstance("TextBox", {
+    Parent = keyFrame,
+    Size = UDim2.new(1, -40, 0, 36),
+    Position = UDim2.new(0, 20, 0, 80),
+    BackgroundColor3 = Color3.fromRGB(26,26,26),
+    TextColor3 = Color3.new(1,1,1),
+    Text = "",
+    PlaceholderText = "Enter key here...",
+    Font = Enum.Font.Gotham,
+    TextSize = 16,
+    ClearTextOnFocus = false
+})
+
+local submitBtn = createInstance("TextButton", {
+    Parent = keyFrame,
+    Size = UDim2.new(0, 100, 0, 32),
+    Position = UDim2.new(1, -120, 1, -40),
+    BackgroundColor3 = Color3.fromRGB(50,50,50),
+    TextColor3 = Color3.new(1,1,1),
+    Text = "Submit",
+    Font = Enum.Font.GothamBold,
+    TextSize = 16
+})
+
+local closeBtn = createInstance("TextButton", {
+    Parent = keyFrame,
+    Size = UDim2.new(0, 24, 0, 24),
+    Position = UDim2.new(1, -30, 0, 6),
+    BackgroundColor3 = Color3.fromRGB(160,60,60),
+    TextColor3 = Color3.new(1,1,1),
+    Text = "X",
+    Font = Enum.Font.SourceSansBold,
+    TextSize = 18
+})
+
+closeBtn.MouseButton1Click:Connect(function()
+    pcall(function() screenGui:Destroy() end)
+end)
+
+-- Key-check function
+local function openHub()
+    -- Destroy key frame
+    pcall(function() keyFrame:Destroy() end)
+
+    -- Main hub UI
+    local hubFrame = createInstance("Frame", {
+        Parent = screenGui,
+        Size = UDim2.new(0, 480, 0, 220),
+        Position = UDim2.new(0.5, -240, 0.5, -110),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        BackgroundColor3 = Color3.fromRGB(14, 14, 14),
+        BorderSizePixel = 0
+    })
+
+    createInstance("TextLabel", {
+        Parent = hubFrame,
+        Size = UDim2.new(1, 0, 0, 42),
+        Position = UDim2.new(0, 0, 0, 0),
+        BackgroundTransparency = 1,
+        Text = "Hacks Hub",
+        TextColor3 = Color3.new(1,1,1),
+        Font = Enum.Font.GothamBold,
+        TextSize = 22
+    })
+
+    local flyBtn = createInstance("TextButton", {
+        Parent = hubFrame,
+        Size = UDim2.new(0, 200, 0, 48),
+        Position = UDim2.new(0.05, 0, 0.25, 0),
+        BackgroundColor3 = Color3.fromRGB(45,45,45),
+        TextColor3 = Color3.new(1,1,1),
+        Text = "Fly GUI",
+        Font = Enum.Font.Gotham,
+        TextSize = 18
+    })
+
+    local searcherBtn = createInstance("TextButton", {
+        Parent = hubFrame,
+        Size = UDim2.new(0, 200, 0, 48),
+        Position = UDim2.new(0.55, 0, 0.25, 0),
+        BackgroundColor3 = Color3.fromRGB(45,45,45),
+        TextColor3 = Color3.new(1,1,1),
+        Text = "Script Searcher",
+        Font = Enum.Font.Gotham,
+        TextSize = 18
+    })
+
+    local statusLabel = createInstance("TextLabel", {
+        Parent = hubFrame,
+        Size = UDim2.new(1, -20, 0, 32),
+        Position = UDim2.new(0, 10, 0.75, 0),
+        BackgroundTransparency = 1,
+        Text = "Status: Ready",
+        TextColor3 = Color3.fromRGB(180,180,180),
+        Font = Enum.Font.Gotham,
+        TextSize = 14,
+        TextXAlignment = Enum.TextXAlignment.Left
+    })
+
+    local function setStatus(text)
+        statusLabel.Text = "Status: " .. tostring(text)
+        delay(4, function()
+            pcall(function() statusLabel.Text = "Status: Ready" end)
+        end)
+    end
+
+    -- Fly button action
+    flyBtn.MouseButton1Click:Connect(function()
+        setStatus("Downloading Fly GUI...")
+        spawn(function()
+            local ok, body = pcall(function()
+                return game:HttpGet(FLY_URL, true)
+            end)
+
+            if not ok or not body or body == "" then
+                setStatus("Failed to download Fly GUI.")
+                return
+            end
+
+            local ok2, err = pcall(function()
+                local f = loadstring(body)
+                if type(f) == "function" then
+                    f()
+                end
+            end)
+
+            if ok2 then
+                setStatus("Fly GUI loaded.")
+            else
+                setStatus("Error running Fly GUI: " .. tostring(err))
+            end
+        end)
+    end)
+
+    -- Script Searcher action
+    searcherBtn.MouseButton1Click:Connect(function()
+        setStatus("Running Script Searcher...")
+        spawn(function()
+            local ok, err = pcall(function()
+                -- Running the exact loader the user supplied
+                loadstring(SCRIPT_SEARCHER_CODE)()
+            end)
+            if ok then
+                setStatus("Script Searcher loaded.")
+            else
+                setStatus("Error: " .. tostring(err))
+            end
+        end)
+    end)
+
+    -- Close button for hub
+    local hubClose = createInstance("TextButton", {
+        Parent = hubFrame,
+        Size = UDim2.new(0, 28, 0, 28),
+        Position = UDim2.new(1, -36, 0, 6),
+        BackgroundColor3 = Color3.fromRGB(160,60,60),
+        TextColor3 = Color3.new(1,1,1),
+        Text = "X",
+        Font = Enum.Font.SourceSansBold,
+        TextSize = 18
+    })
+
+    hubClose.MouseButton1Click:Connect(function()
+        pcall(function() screenGui:Destroy() end)
+    end)
+end
+
+-- Submit behavior
+submitBtn.MouseButton1Click:Connect(function()
+    local entered = tostring(textBox.Text or "")
+    if entered == "Xerox" then
+        makeNotification(screenGui, "Key accepted!", 2)
+        openHub()
+    else
+        makeNotification(screenGui, "Incorrect key. Try again.", 3)
+        textBox.Text = ""
+    end
+end)
+
+-- Allow pressing Enter in the TextBox to submit
+textBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        submitBtn.MouseButton1Click:Fire()
+    end
+end)
+
+-- Small instruction if HttpGet/loadstring may fail
+makeNotification(screenGui, "Note: This script requires an exploit with HttpGet & loadstring.", 6)
